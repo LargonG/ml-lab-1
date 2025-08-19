@@ -12,7 +12,7 @@ class EmptyParameters(Parameters):
     def get(self) -> np.ndarray:
         return self.EMPTY
 
-    def set(self, params: np.ndarray):
+    def set(self, params: np.ndarray) -> None:
         pass
 
     def gradient(self) -> np.ndarray:
@@ -23,20 +23,14 @@ class EmptyParameters(Parameters):
 
 
 class ActivationFunction(Layer):
-    def __init__(self,
-                 size: int):
+    def __init__(self, size: int):
         super().__init__(size, size, EmptyParameters)
-
-    @property
-    def size(self):
-        assert self.input_size == self.output_size
-        return self.input_size
 
     def _lazy_init(self, x: np.ndarray):
         self._x = x
-        if not hasattr(self, "_y") or self._y.shape != self._x.shape:
-            batch_size = self._x.shape[0]
-            self._y = np.zeros((batch_size, self.size))
+        if not hasattr(self, "_y") or not hasattr(self, "_dx") or self._dx.shape != self._x.shape:
+            self._y = np.zeros(self._x.shape)
+            self._dx = np.zeros(self._x.shape)
 
     @abstractmethod
     def activation_forward(self) -> np.ndarray:
@@ -46,16 +40,25 @@ class ActivationFunction(Layer):
         self._lazy_init(x)
         return self.activation_forward()
 
+    @property
+    def size(self):
+        return self._input_size
+
 
 class ReLU(ActivationFunction):
-    def __init__(self, size: int):
+    def __init__(self, size: int, k: float):
         super().__init__(size)
+        self._k = k
 
     def activation_forward(self) -> np.ndarray:
-        return np.maximum(0, self._x, out=self._y)
+        np.maximum(self._k * self._x, self._x, out=self._y)
+        return self._y
 
     def backward(self, dy: np.ndarray) -> np.ndarray:
-        return np.multiply(self._y, dy, out=self._y)
+        np.divide(self._y, self._x, out=self._dx)
+        self._dx[np.isnan(self._dx)] = self._k
+        np.multiply(self._dx, dy, out=self._dx)
+        return self._dx
 
 
 class Tanh(ActivationFunction):
@@ -63,23 +66,22 @@ class Tanh(ActivationFunction):
         super().__init__(size)
 
     def activation_forward(self) -> np.ndarray:
-        return np.tanh(self._x, out=self._y)
+        np.tanh(self._x, out=self._y)
+        return self._y
 
     def backward(self, dy: np.ndarray) -> np.ndarray:
-        self._y **= 2
-        np.subtract(1, self._y, out=self._y)
-        np.multiply(self._y, dy, out=self._y)
-        return self._y
+        np.pow(self._y, 2, out=self._dx)
+        np.subtract(1, self._dx, out=self._dx)
+        np.multiply(self._dx, dy, out=self._dx)
+        return self._dx
 
 
 class Identity(ActivationFunction):
     def __init__(self, size: int):
         super().__init__(size)
 
-    def activation_forward(self) -> np.ndarray:
-        self._y[:] = self._x
-        return self._y
+    def forward(self, x: np.ndarray) -> np.ndarray:
+        return x
 
     def backward(self, dy: np.ndarray) -> np.ndarray:
-        self._y[:] = dy
-        return self._y
+        return dy
