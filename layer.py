@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 import numpy as np
 
+import utils
+
 
 class Parameters(ABC):
     def __init__(self, layer):
@@ -50,7 +52,10 @@ class Layer(ABC):
         raise NotImplemented
 
     def __call__(self, x: np.ndarray) -> np.ndarray:
-        return self.forward(x)
+        utils.log(f"{self.__class__} before: {x[0]}\n")
+        result = self.forward(x)
+        utils.log(f"{self.__class__} after: {result[0]}\n")
+        return result
 
     def parameters(self) -> Parameters:
         return self._parameters

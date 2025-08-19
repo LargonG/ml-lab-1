@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 
 def accuracy(actual_y: np.ndarray, expected_y: np.ndarray) -> float:
@@ -17,3 +18,26 @@ def one_hot(data: np.ndarray, n: int):
     result = np.zeros((batch_size, n))
     result[np.arange(batch_size), data.flatten()] = 1
     return result
+
+
+def get_target_y(df: pd.DataFrame, col: str):
+    y_true = df[[col]]
+    df.drop(col)
+    maxim = y_true.max().max()
+    return df.to_numpy(), one_hot(y_true.to_numpy(), n=maxim + 1)
+
+
+logger = None
+
+
+def log(s: str):
+    global logger
+    if logger == None:
+        logger = open("log.txt", "w")
+    logger.write(s)
+
+
+def close_logger():
+    if logger == None:
+        return
+    logger.close()

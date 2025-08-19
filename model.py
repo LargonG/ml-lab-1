@@ -1,6 +1,9 @@
+from typing import Callable
 import numpy as np
-from layer import Layer, Parameters
+from activation_function import ActivationFunction
+from layer import Layer
 from loss_function import LossFunction
+from sequential import Sequential
 
 
 class Model:
@@ -58,3 +61,34 @@ class Model:
 
         self._sy = self._loss.get_proccessed_y(self._y)
         return self._sy
+
+
+def create(
+        arch: Callable[[int, int], Layer],
+        afunc: Callable[[int], ActivationFunction],
+        loss: LossFunction,
+        input_size: int,
+        output_size: int,
+        hids: int = 0,
+        hid_size: int = 0,
+):
+    layers = [
+        arch(input_size, output_size if hids == 0 else hid_size),
+        afunc(output_size if hids == 0 else hid_size)
+    ]
+
+    layers = []
+    if hids == 0:
+        layers.append(arch(input_size, output_size))
+    else:
+        layers.append(arch(input_size, hid_size))
+        layers.append(afunc(hid_size))
+
+        for it in range(hids):
+            layers.append(arch(hid_size, hid_size))
+            layers.append(afunc(hid_size))
+
+        layers.append(arch(hid_size, output_size))
+    layers.append(afunc(output_size))
+
+    return Model(Sequential(*layers), loss)
