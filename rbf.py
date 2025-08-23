@@ -7,6 +7,10 @@ class RBFParameters(Parameters):
   def __init__(self, layer):
     super().__init__(layer)
 
+  @property
+  def size(self):
+    return self._layer._v.size
+
   def get(self):
     # self._layer._v : np.ndarray
     return self._layer._v.reshape(-1)
@@ -37,35 +41,29 @@ class RBF(Layer):
 
   @property
   def dv(self):
-    if hasattr(self, "_dv"):
-      return self._dv
-    self._dv = np.empty((self.input_size, self.output_size))
+    dv = getattr(self, "_dv", None) is not None
+    if not dv:
+      self._dv = np.empty((self.input_size, self.output_size))
     return self._dv
 
   def __switch_buffers(self):
-    buf_dx = self._dx
-    buf_y = self._y
-    buf_dist = self._dist
-
-    self._dx = self._pdx
-    self._y = self._py
-    self._dist = self._pdist
-
-    self._pdx = buf_dx
-    self._py = buf_y
-    self._pdist = buf_dist
+    self._dx, self._pdx = self._pdx, self._dx
+    self._y, self._py = self._py, self._y
+    self._dist, self._pdist = self._pdist, self._dist
 
   def _lazy_init(self, x: np.ndarray):
     self._x: np.ndarray = x
 
-    if hasattr(self, "_dx") and self._x.shape == self._dx.shape:
+    initialized = getattr(self, "_dx", None) is not None
+    if initialized and self._x.shape == self._dx.shape:
       return
 
-    if hasattr(self, "_pdx") and self._x.shape == self._pdx.shape:
+    memorized = getattr(self, "_pdx", None) is not None
+    if memorized and self._x.shape == self._pdx.shape:
       self.__switch_buffers()
       return
 
-    if hasattr(self, "_dx"):
+    if initialized:
       self._pdx = self._dx
       self._py = self._y
       self._pdist = self._dist
@@ -74,7 +72,6 @@ class RBF(Layer):
 
     self._y: np.ndarray = np.empty((batch_size, self.output_size))
     self._dx: np.ndarray = np.empty(self._x.shape)
-
     self._dist: np.ndarray = np.empty(
         (batch_size, self.output_size, self.input_size))
 
@@ -83,7 +80,7 @@ class RBF(Layer):
 
     np.subtract(self._x[:, None, :], self._v.T, out=self._dist)
     self._dist **= 2
-    np.sum(self._dist, axis=2, out=self._y)
+    self._dist.sum(axis=2, out=self._y)
 
     self._y *= self._gamma
     np.exp(self._y, out=self._y)

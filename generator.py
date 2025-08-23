@@ -3,7 +3,7 @@ import numpy as np
 
 from initial_function import InitialFunction
 from layer import Layer
-from linear import Linear
+from linear import DumbLinear, Linear
 from rbf import RBF
 
 
@@ -27,6 +27,16 @@ class LinearGenerator(Generator):
 
   def generate(self, input_size: int, output_size: int) -> Layer:
     return Linear(input_size, output_size, self._init_func)
+
+
+class DumbLinearGenerator(Generator):
+  def __init__(self,
+               init_func: InitialFunction) -> None:
+    super().__init__()
+    self._init_func = init_func
+
+  def generate(self, input_size: int, output_size: int) -> Layer:
+    return DumbLinear(input_size, output_size, self._init_func)
 
 
 class RBFGenerator(Generator):

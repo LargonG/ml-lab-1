@@ -9,7 +9,8 @@ class Parameters(ABC):
     self._layer = layer
 
   def _lazy_init(self, size: int):
-    if hasattr(self, "_buffer") and self._buffer.size == size:
+    buf = getattr(self, "_buffer", None) is not None
+    if buf and self._buffer.size == size:
       return
     self._buffer = np.empty(size)
 

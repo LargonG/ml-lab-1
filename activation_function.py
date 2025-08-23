@@ -30,11 +30,28 @@ class ActivationFunction(Layer):
   def __init__(self, size: int):
     super().__init__(size, size, EmptyParameters)
 
+  def __switch_buffers(self):
+    self._dx, self._pdx = self._pdx, self._dx
+    self._y, self._py = self._py, self._y
+
   def _lazy_init(self, x: np.ndarray):
     self._x = x
-    if not hasattr(self, "_y") or not hasattr(self, "_dx") or self._dx.shape != self._x.shape:
-      self._y = np.zeros(self._x.shape)
-      self._dx = np.zeros(self._x.shape)
+
+    initialized = getattr(self, "_dx", None) is not None
+    if initialized and self._dx.shape == self._x.shape:
+      return
+
+    memorized = getattr(self, "_pdx", None) is not None
+    if memorized and self._pdx.shape == self._x.shape:
+      self.__switch_buffers()
+      return
+
+    if initialized:
+      self._pdx = self._dx
+      self._py = self._y
+
+    self._y = np.zeros(self._x.shape)
+    self._dx = np.zeros(self._x.shape)
 
   @abstractmethod
   def activation_forward(self) -> np.ndarray:
