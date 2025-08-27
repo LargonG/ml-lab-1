@@ -4,7 +4,7 @@ from abc import abstractmethod
 
 
 class EmptyParameters(Parameters):
-  EMPTY = np.empty(0)
+  EMPTY = np.empty(0, dtype=np.float32)
 
   def __init__(self, layer):
     super().__init__(layer)
@@ -50,8 +50,8 @@ class ActivationFunction(Layer):
       self._pdx = self._dx
       self._py = self._y
 
-    self._y = np.zeros(self._x.shape)
-    self._dx = np.zeros(self._x.shape)
+    self._y = np.empty(self._x.shape, dtype=np.float32)
+    self._dx = np.empty(self._x.shape, dtype=np.float32)
 
   @abstractmethod
   def activation_forward(self) -> np.ndarray:

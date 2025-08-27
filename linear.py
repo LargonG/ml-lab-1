@@ -13,10 +13,7 @@ class LinearParameters(Parameters):
 
   @property
   def size(self):
-    sz = getattr(self, "_size", None)
-    if sz == None:
-      self._size = self._layer._w.size + self._layer._b.size
-    return self._size
+    return self._layer._w.size + self._layer._b.size
 
   def get(self) -> np.ndarray:
     self._lazy_init(self.size)
@@ -55,20 +52,21 @@ class Linear(Layer):
     super().__init__(input_size, output_size, LinearParameters)
 
     self._w: np.ndarray = initial_function(input_size, output_size)
-    self._b: np.ndarray = np.zeros(output_size)
+    self._b: np.ndarray = np.zeros(output_size, dtype=np.float32)
 
   @property
   def dw(self):
     init = getattr(self, "_dw", None) is not None
     if not init:
-      self._dw = np.empty((self.input_size, self.output_size))
+      self._dw = np.empty(
+          (self.input_size, self.output_size), dtype=np.float32)
     return self._dw
 
   @property
   def db(self):
     init = getattr(self, "_db", None) is not None
     if not init:
-      self._db = np.empty(self.output_size)
+      self._db = np.empty(self.output_size, dtype=np.float32)
     return self._db
 
   def __switch_buffers(self):
@@ -97,8 +95,8 @@ class Linear(Layer):
       self._py = self._y
 
     batch_size = self._x.shape[0]
-    self._dx = np.empty((batch_size, self.input_size))
-    self._y = np.empty((batch_size, self.output_size))
+    self._dx = np.empty((batch_size, self.input_size), dtype=np.float32)
+    self._y = np.empty((batch_size, self.output_size), dtype=np.float32)
 
   def forward(self, x: np.ndarray) -> np.ndarray:
     self._lazy_init(x)

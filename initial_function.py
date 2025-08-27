@@ -21,7 +21,7 @@ class Xavier(InitialFunction):
   def generate(self, rows: int, cols: int) -> np.ndarray:
     x = np.sqrt(6 / (rows + cols))
 
-    return self._generator.uniform(-x, x, size=(rows, cols))
+    return self._generator.uniform(-x, x, size=(rows, cols)).astype(np.float32)
 
 
 class He(InitialFunction):
@@ -30,7 +30,7 @@ class He(InitialFunction):
 
   def generate(self, rows: int, cols: int) -> np.ndarray:
     sigma = 2 / rows
-    return self._generator.normal(0, sigma, size=(rows, cols))
+    return self._generator.normal(0, sigma, size=(rows, cols)).astype(np.float32)
 
 
 class Uniform(InitialFunction):
@@ -40,4 +40,4 @@ class Uniform(InitialFunction):
     self._high = high
 
   def generate(self, rows: int, cols: int) -> np.ndarray:
-    return self._generator.uniform(self._low, self._high, size=(rows, cols))
+    return self._generator.uniform(self._low, self._high, size=(rows, cols)).astype(np.float32)

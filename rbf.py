@@ -70,10 +70,11 @@ class RBF(Layer):
 
     batch_size: int = self._x.shape[0]
 
-    self._y: np.ndarray = np.empty((batch_size, self.output_size))
-    self._dx: np.ndarray = np.empty(self._x.shape)
+    self._y: np.ndarray = np.empty(
+        (batch_size, self.output_size), dtype=np.float32)
+    self._dx: np.ndarray = np.empty(self._x.shape, dtype=np.float32)
     self._dist: np.ndarray = np.empty(
-        (batch_size, self.output_size, self.input_size))
+        (batch_size, self.output_size, self.input_size), dtype=np.float32)
 
   def forward(self, x: np.ndarray) -> np.ndarray:
     self._lazy_init(x)

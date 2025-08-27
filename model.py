@@ -14,9 +14,17 @@ class Model:
 
   def __init__(self,
                arch: Layer,
-               loss: LossFunction) -> None:
+               loss: LossFunction,
+               name: str) -> None:
     self._arch = arch
     self._loss = loss
+    self._name = name
+    self._filename = f"out/{self._name}.dat".\
+        replace("|", " ").replace(":", "-")
+
+  @property
+  def filename(self):
+    return self._filename
 
   @property
   def arch(self):
@@ -62,8 +70,18 @@ class Model:
     self._sy = self._loss.get_proccessed_y(self._y)
     return self._sy
 
+  def save(self):
+    self.arch.parameters.get().tofile(self._filename)
+
+  def load(self):
+    self._arch.parameters.set(np.fromfile(self._filename, dtype=np.float32))
+
+  def __str__(self) -> str:
+    return self._name
+
 
 def create(
+        name: str,
         arch: Callable[[int, int], Layer],
         afunc: Callable[[int], ActivationFunction],
         loss: LossFunction,
@@ -89,6 +107,5 @@ def create(
       layers.append(afunc(hid_size))
 
     layers.append(arch(hid_size, output_size))
-  layers.append(afunc(output_size))
 
-  return Model(Sequential(*layers), loss)
+  return Model(Sequential(*layers), loss, name)

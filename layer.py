@@ -12,7 +12,7 @@ class Parameters(ABC):
     buf = getattr(self, "_buffer", None) is not None
     if buf and self._buffer.size == size:
       return
-    self._buffer = np.empty(size)
+    self._buffer = np.empty(size, dtype=np.float32)
 
   @property
   @abstractmethod
