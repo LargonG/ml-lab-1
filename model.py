@@ -82,30 +82,24 @@ class Model:
 
 def create(
         name: str,
-        arch: Callable[[int, int], Layer],
-        afunc: Callable[[int], ActivationFunction],
+        arch: Callable[[int, int], list[Layer]],
         loss: LossFunction,
         input_size: int,
         output_size: int,
         hids: int = 0,
         hid_size: int = 0,
 ):
-  layers = [
-      arch(input_size, output_size if hids == 0 else hid_size),
-      afunc(output_size if hids == 0 else hid_size)
-  ]
+  layers = arch(input_size, output_size if hids == 0 else hid_size)
 
   layers = []
   if hids == 0:
-    layers.append(arch(input_size, output_size))
+    layers.extend(arch(input_size, output_size))
   else:
-    layers.append(arch(input_size, hid_size))
-    layers.append(afunc(hid_size))
+    layers.extend(arch(input_size, hid_size))
 
     for it in range(hids - 1):
-      layers.append(arch(hid_size, hid_size))
-      layers.append(afunc(hid_size))
+      layers.extend(arch(hid_size, hid_size))
 
-    layers.append(arch(hid_size, output_size))
+    layers.append(arch(hid_size, output_size)[0])
 
   return Model(Sequential(*layers), loss, name)

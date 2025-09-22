@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
+from typing import Callable
 import numpy as np
 
+from activation_function import Identity
 from initial_function import InitialFunction
 from layer import Layer
 from linear import DumbLinear, Linear
@@ -12,31 +14,24 @@ class Generator(ABC):
     pass
 
   @abstractmethod
-  def generate(self, input_size: int, output_size: int) -> Layer:
+  def generate(self, input_size: int, output_size: int) -> list[Layer]:
     raise NotImplemented
 
-  def __call__(self, input_size: int, output_size: int) -> Layer:
+  def __call__(self, input_size: int, output_size: int) -> list[Layer]:
     return self.generate(input_size, output_size)
 
 
 class LinearGenerator(Generator):
   def __init__(self,
-               init_func: InitialFunction) -> None:
+               init_func: InitialFunction,
+               afunc: Callable[[int], Layer]) -> None:
     super().__init__()
     self._init_func = init_func
+    self._afunc = afunc
 
-  def generate(self, input_size: int, output_size: int) -> Layer:
-    return Linear(input_size, output_size, self._init_func)
-
-
-class DumbLinearGenerator(Generator):
-  def __init__(self,
-               init_func: InitialFunction) -> None:
-    super().__init__()
-    self._init_func = init_func
-
-  def generate(self, input_size: int, output_size: int) -> Layer:
-    return DumbLinear(input_size, output_size, self._init_func)
+  def generate(self, input_size: int, output_size: int) -> list[Layer]:
+    return [Linear(input_size, output_size, self._init_func),
+            self._afunc(output_size)]
 
 
 class RBFGenerator(Generator):
@@ -47,8 +42,8 @@ class RBFGenerator(Generator):
     self._init_func = init_func
     self._sigma = sigma
 
-  def generate(self, input_size: int, output_size: int) -> Layer:
-    return RBF(input_size, output_size, self._init_func, self._sigma)
+  def generate(self, input_size: int, output_size: int) -> list[Layer]:
+    return [RBF(input_size, output_size, self._init_func, self._sigma)]
 
 
 class MixedGenerator(Generator):
@@ -60,7 +55,7 @@ class MixedGenerator(Generator):
     self._rbf = rbf
     self._toggle = True
 
-  def generate(self, input_size: int, output_size: int) -> Layer:
+  def generate(self, input_size: int, output_size: int) -> list[Layer]:
     flag = self._toggle
     self._toggle = not self._toggle
     if flag:

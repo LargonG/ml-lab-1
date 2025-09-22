@@ -27,6 +27,8 @@ class RBFParameters(Parameters):
 
 
 class RBF(Layer):
+  __dists: dict[tuple[int, int, int], np.ndarray] = dict()
+
   def __init__(self,
                input_size: int,
                output_size: int,
@@ -51,6 +53,13 @@ class RBF(Layer):
     self._y, self._py = self._py, self._y
     self._dist, self._pdist = self._pdist, self._dist
 
+  def __init_dist(self, batch_size: int, output_size: int, input_size: int):
+    tup = (batch_size, output_size, input_size)
+    if tup not in RBF.__dists:
+      RBF.__dists[tup] = np.empty(
+          (batch_size, output_size, input_size), dtype=np.float32)
+    return RBF.__dists[tup]
+
   def _lazy_init(self, x: np.ndarray):
     self._x: np.ndarray = x
 
@@ -73,8 +82,8 @@ class RBF(Layer):
     self._y: np.ndarray = np.empty(
         (batch_size, self.output_size), dtype=np.float32)
     self._dx: np.ndarray = np.empty(self._x.shape, dtype=np.float32)
-    self._dist: np.ndarray = np.empty(
-        (batch_size, self.output_size, self.input_size), dtype=np.float32)
+    self._dist = self.__init_dist(
+        batch_size, self.output_size, self.input_size)
 
   def forward(self, x: np.ndarray) -> np.ndarray:
     self._lazy_init(x)
@@ -113,6 +122,8 @@ class RBF(Layer):
 
     if hasattr(self, "_dv"):
       del self._dv
+
+    self.__dists.clear()
 
 
 def __test_rbf():
