@@ -71,3 +71,12 @@ class He(InitialFunction):
   def generate(self, shape: tuple[int, ...], dtype: tp.Any = np.float64):
     x = 2 / shape[0 if self.__first else 1]
     return self._generator.normal(0, x, size=shape).astype(dtype)
+
+
+class Rand(InitialFunction):
+  def __init__(self):
+    super().__init__()
+
+  def generate(self, shape: tuple[int, ...], dtype: tp.Any = np.float64):
+    sigma = 1 / shape[0]
+    return self._generator.normal(0, sigma, size=shape).astype(dtype)

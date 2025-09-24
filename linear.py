@@ -40,12 +40,12 @@ class Linear(nn.Module):
     self._b = np.zeros(output_size, dtype=dtype)
 
   def forward(self, x) -> np.ndarray:
-    self._x = x
-    return self._x @ self._w + self._b
+    self.__x = x
+    return self.__x @ self._w + self._b
 
   def backward(self, dy) -> np.ndarray:
     dx = dy @ self._w.T
-    self._dw = self._x.T @ dy
+    self._dw = self.__x.T @ dy
     self._db = dy.mean(0)
 
     return dx

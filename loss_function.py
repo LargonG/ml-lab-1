@@ -21,8 +21,8 @@ class CrossEntropy:
     pass
 
   def forward(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
-    probs = softmax(x)
-    result = -1 * (y * np.log(probs)).sum(axis=1)
+    logprobs = logsoftmax(x)
+    result = -1 * (y * logprobs).sum(axis=1)
     return result
 
   def __call__(self, logits: np.ndarray, y: np.ndarray):
